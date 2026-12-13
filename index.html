@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Chuck Norris hakkında rastgele, karikatüresk gerçekler ve şakalar. Kategorilere göre filtrele, kartı çevir, paylaşılabilir görsel oluştur.">
+<title>Chuck Norris Gerçeği</title>
+<style>
+  :root {
+    --bg: #fff8e7;
+    --accent: #ff6b00;
+    --accent-dark: #e05a00;
+    --text: #2d2d2d;
+    --text-muted: #5a5a5a;
+    --card-bg: #ffffff;
+    --shadow: 0 10px 30px rgba(45, 45, 45, 0.15);
+    --shadow-strong: 0 20px 50px rgba(45, 45, 45, 0.25);
+    --radius: 24px;
+    --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+  body {
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(1.5rem, 4vw, 3rem) 1rem;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Arka Plan Halka Gradyanları */
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.6;
+    z-index: 0;
+    pointer-events: none;
+    animation: float 20s infinite ease-in-out alternate;
+  }
+  body::before {
+    width: 40vw; height: 40vw; max-width: 400px; max-height: 400px;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    top: -10vh; left: -10vw;
+    animation-delay: 0s;
+  }
+  body::after {
+    width: 35vw; height: 35vw; max-width: 350px; max-height: 350px;
+    background: radial-gradient(circle, #ff9f43 0%, transparent 70%);
+    bottom: -10vh; right: -10vw;
+    animation-delay: -10s;
+  }
+  @keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(30px, 30px) scale(1.1); }
+    100% { transform: translate(-20px, 40px) scale(0.95); }
+  }
+
+  main { width: 100%; max-width: 420px; z-index: 1; display: flex; flex-direction: column; gap: 1.5rem; align-items: center; }
+
+  /* Header */
+  header { text-align: center; padding: 0.5rem; }
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.02em;
+  }
+  .subtitle { color: var(--text-muted); font-size: 1rem; margin-top: 0.5rem; font-weight: 500; }
+
+  /* Category Filter */
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0 0.5rem;
+  }
+  .filter-btn {
+    appearance: none;
+    border: 2px solid transparent;
+    background: var(--card-bg);
+    color: var(--text-muted);
+    padding: 0.6rem 1.2rem;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+  .filter-btn:hover { color: var(--text); transform: translateY(-2px); box-shadow: var(--shadow-strong); }
+  .filter-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .filter-btn.active {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 107, 0, 0.4);
+  }
+
+  /* Card Flip Container */
+  .card-wrapper {
+    perspective: 1000px;
+    width: 100%;
+    aspect-ratio: 3/4;
+    min-height: 380px;
+    max-height: 500px;
+  }
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+    background: var(--card-bg);
+    overflow: hidden;
+  }
+  .card-back { transform: rotateY(180deg); background: linear-gradient(145deg, #2d2d2d 0%, #1a1a1a 100%); color: var(--bg); box-shadow: var(--shadow-strong); }
+
+  /* Front Face - Silhouette */
+  .silhouette-container { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; position: relative; }
+  .silhouette-svg { width: 80%; height: 80%; max-width: 220px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2)); }
+  .tap-hint { position: absolute; bottom: 1.5rem; font-size: 0.85rem; color: var(--text-muted); animation: pulse 2s infinite; display: flex; align-items: center; gap: 0.5rem; }
+  .tap-hint svg { width: 20px; height: 20px; stroke: var(--accent); }
+  @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+  /* Back Face - Joke */
+  .joke-text { font-size: clamp(1.1rem, 3vw, 1.4rem); line-height: 1.5; font-weight: 500; margin-bottom: 2rem; min-height: 100px; display: flex; align-items: center; justify-content: center; }
+  .joke-category { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); background: rgba(255,107,0,0.15); padding: 0.3rem 1rem; border-radius: 100px; font-weight: 700; }
+
+  /* Actions */
+  .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; width: 100%; padding: 0 0.5rem; }
+  .btn {
+    flex: 1; min-width: 140px; max-width: 180px;
+    padding: 1rem 1.5rem;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  }
+  .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .btn-primary { background: var(--accent); color: white; box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3); }
+  .btn-primary:hover { background: var(--accent-dark); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 107, 0, 0.4); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary { background: var(--card-bg); color: var(--text); border: 2px solid var(--text-muted); box-shadow: var(--shadow); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+  /* Toast / Notification */
+  .toast-container { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 100; pointer-events: none; }
+  .toast {
+    background: var(--text); color: var(--bg); padding: 1rem 1.5rem; border-radius: 12px; box-shadow: var(--shadow-strong);
+    display: flex; align-items: center; gap: 0.75rem; font-weight: 500; font-size: 0.9rem;
+    opacity: 0; transform: translateY(20px); transition: var(--transition); pointer-events: auto;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { border-left: 4px solid #2ecc71; }
+  .toast.error { border-left: 4px solid #e74c3c; }
+
+  /* Loading State */
+  .card.loading .card-front { pointer-events: none; }
+  .loader { width: 40px; height: 40px; border: 3px solid var(--bg); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; position: absolute; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Footer */
+  footer { margin-top: auto; padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.8rem; z-index: 1; }
+  footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Chuck Norris Gerçeği</h1>
+    <p class="subtitle">Efsanevi bir adamın, efsanevi gerçekleri.</p>
+  </header>
+
+  <div class="filter-group" id="filterGroup" role="group" aria-label="Kategori filtresi"></div>
+
+  <div class="card-wrapper">
+    <article class="card" id="factCard" role="button" tabindex="0" aria-label="Kartı çevirmek için tıkla veya Enter'a bas">
+      <div class="card-face card-front" aria-hidden="false">
+        <div class="silhouette-container">
+          <!-- Chuck Norris Silüeti SVG -->
+          <svg class="silhouette-svg" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path fill="#2d2d2d" d="M100 10C80 10 65 25 65 45c0 12 10 22 22 22s22-10 22-22C135 25 120 10 100 10z"/> <!-- Kafa -->
+            <path fill="#2d2d2d" d="M100 55c-15 0-25 10-25 25v10h50V80c0-15-10-25-25-25z"/> <!-- Boyun/Omuz -->
+            <path fill="#2d2d2d" d="M30 80v120c0 15 10 25 25 25h90c15 0 25-10 25-25V80H30z"/> <!-- Gövde -->
+            <path fill="#2d2d2d" d="M10 100c0-10 8-18 18-18h10c10 0 18 8 18 18v60c0 10-8 18-18 18h-10c-10 0-18-8-18-18v-60z"/> <!-- Sol Kol -->
+            <path fill="#2d2d2d" d="M162 100c0-10 8-18 18-18h10c10 0 18 8 18 18v60c0 10-8 18-18 18h-10c-10 0-18-8-18-18v-60z"/> <!-- Sağ Kol -->
+            <path fill="#2d2d2d" d="M55 200v60c0 15 10 25 25 25h-10c-15 0-25-10-25-25v-60h10z"/> <!-- Sol Bacak -->
+            <path fill="#2d2d2d" d="M130 200v60c0 15 10 25 25 25h-10c-15 0-25-10-25-25v-60h10z"/> <!-- Sağ Bacak -->
+            <!-- Sakal Detayı -->
+            <path fill="#2d2d2d" d="M75 60 Q90 75 100 60 Q110 75 125 60 Q115 70 100 80 Q85 70 75 60z"/>
+          </svg>
+          <div class="tap-hint" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 7l-5 5 5 5"/></svg>
+            Çevirmek için dokun
+          </div>
+        </div>
+        <div class="loader" aria-hidden="true" hidden></div>
+      </div>
+      <div class="card-face card-back" aria-hidden="true">
+        <blockquote class="joke-text" id="jokeText">Kartı çevir</blockquote>
+        <span class="joke-category" id="jokeCategory">Genel</span>
+      </div>
+    </article>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="newFactBtn" aria-label="Yeni gerçek getir">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+      Yeni Gerçek
+    </button>
+    <button class="btn btn-secondary" id="shareBtn" aria-label="Kartı görsel olarak paylaş">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><path d="M13 19a5 5 0 0 1-5-5"/><path d="M19 5a5 5 0 0 1 5 5"/></svg>
+      Paylaş
+    </button>
+  </div>
+</main>
+
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<footer>
+  Veri kaynağı: <a href="https://api.chucknorris.io/" target="_blank" rel="noopener">Chuck Norris API</a> | Kod: <a href="https://github.com" target="_blank" rel="noopener">Açık Kaynak</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
